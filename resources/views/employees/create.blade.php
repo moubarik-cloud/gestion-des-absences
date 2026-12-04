@@ -7,10 +7,10 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden p-8">
+            <div class="bg-white dark:bg-slate-800/60 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 overflow-hidden p-8">
                 
                 <!-- En-tête du formulaire -->
-                <div class="mb-8 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="mb-8 pb-4 border-b border-slate-100 dark:border-slate-700/50">
                     <h3 class="text-lg font-bold text-slate-800 dark:text-white">Informations de l'employé</h3>
                     <p class="text-sm text-slate-500 mt-1">Remplissez les informations ci-dessous pour enregistrer un nouveau membre du personnel.</p>
                 </div>
@@ -103,7 +103,7 @@
                     </div>
 
                     <!-- Boutons d'action -->
-                    <div class="flex items-center justify-end space-x-4 pt-6 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-end space-x-4 pt-6 border-t border-slate-100 dark:border-slate-700/50">
                         <a href="{{ route('employees.index') }}" 
                             class="px-6 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                             Annuler

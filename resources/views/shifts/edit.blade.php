@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-black dark:text-black leading-tight">
+        <h2 class="font-semibold text-xl text-black dark:text-white leading-tight">
             {{ __('Shifts & Horaires') }}
         </h2>
     </x-slot>
@@ -26,7 +26,7 @@
         @endif
 
         <!-- Formulaire Moderne -->
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-800/60 rounded-3xl p-8 shadow-sm border border-slate-100 dark:border-slate-700/50">
             <form action="{{ route('shifts.update', $shift->id) }}" method="POST" class="space-y-6">
                 @csrf
                 @method('PUT')
@@ -57,7 +57,7 @@
                 </div>
 
                 <!-- Boutons d'action -->
-                <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-100 dark:border-slate-700/50">
                     <a href="{{ route('shifts.index') }}" 
                        class="px-5 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                         Annuler

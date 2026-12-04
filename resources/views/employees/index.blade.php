@@ -1,110 +1,115 @@
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 p-6 lg:p-8">
-        <div class="mx-auto max-w-7xl">
+    <x-slot name="header">
+        <h2>Employés</h2>
+    </x-slot>
 
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-3xl font-bold text-slate-800">
-                        Liste des employées
-                    </h1>
-                    <p class="mt-2 text-slate-500">
-                        Gérez les informations des employées.
-                    </p>
-                </div>
+    @php
+        $btn = 'inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400';
+    @endphp
 
+    <div class="mx-auto max-w-7xl" x-data="{ q: '' }">
+
+        <x-page-header title="Gestion des employés" current="Employés">
+            <x-slot name="actions">
                 <a href="{{ route('employees.create') }}"
-                   class="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-indigo-700">
-                    + Ajouter un employé
+                   class="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-400">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                    Nouvel employé
                 </a>
+            </x-slot>
+        </x-page-header>
+
+        {{-- Recherche --}}
+        <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/50 dark:bg-slate-800/60">
+            <div class="relative">
+                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" x-model="q" placeholder="Rechercher par nom, prénom, matricule ou poste..."
+                       class="w-full rounded-xl border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:placeholder-slate-500">
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/50 dark:bg-slate-800/60">
+            <div class="border-b border-slate-100 px-6 py-4 dark:border-slate-700/50">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Total : <span class="font-semibold text-slate-900 dark:text-white">{{ $employees->count() }}</span> employé(s) sur cette organisation
+                </p>
             </div>
 
-            @if (session('success'))
-                <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-700">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                    <thead class="bg-slate-50 text-xs font-semibold text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-4">Matricule</th>
+                            <th class="px-6 py-4">Nom et prénom</th>
+                            <th class="px-6 py-4">Poste</th>
+                            <th class="px-6 py-4">Shift</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
 
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="border-b border-slate-200 px-6 py-5">
-                    <h2 class="text-lg font-semibold text-slate-800">
-                        Liste des employés
-                    </h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Total : {{ $employees->count() }} employé(s) sur cette organisation
-                    </p>
-                </div>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        @forelse ($employees as $employee)
+                            @php
+                                $initiales = mb_strtoupper(mb_substr($employee->prenom ?? '', 0, 1) . mb_substr($employee->nom ?? '', 0, 1)) ?: '?';
+                                $recherche = mb_strtolower($employee->matricule . ' ' . $employee->prenom . ' ' . $employee->nom . ' ' . $employee->poste);
+                            @endphp
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                            <tr>
-                                <th class="px-6 py-4">Matricule</th>
-                                <th class="px-6 py-4">Nom</th>
-                                <th class="px-6 py-4">Prénom</th>
-                                <th class="px-6 py-4">Poste</th>
-                                <th class="px-6 py-4">Shift</th>
-                                <th class="px-6 py-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-slate-100">
-                            @forelse ($employees as $employee)
-                                <tr class="hover:bg-slate-50">
-                                    <td class="whitespace-nowrap px-6 py-4 font-medium text-indigo-600">
-                                        {{ $employee->matricule }}
-                                    </td>
-                                    <td class="px-6 py-4 text-slate-700">
-                                        {{ $employee->nom }}
-                                    </td>
-                                    <td class="px-6 py-4 text-slate-700">
-                                        {{ $employee->prenom }}
-                                    </td>
-                                    <td class="px-6 py-4 text-slate-600">
-                                        {{ $employee->poste }}
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                                            {{ $employee->shift?->nom ?? 'Non affecté' }}
-                                        </span>
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right">
-                                        <a href="{{ route('employees.edit', $employee->id) }}"
-                                           class="mr-3 font-medium text-indigo-600 hover:text-indigo-800">
-                                            Modifier
+                            <tr data-search="{{ $recherche }}"
+                                x-show="q === '' || $el.dataset.search.includes(q.toLowerCase())"
+                                class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="whitespace-nowrap px-6 py-4">
+                                    <span class="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300">{{ $employee->matricule }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-400 text-xs font-bold text-slate-900">{{ $initiales }}</span>
+                                        <div class="min-w-0">
+                                            <p class="truncate font-semibold text-slate-900 dark:text-white">{{ $employee->prenom }} {{ $employee->nom }}</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">ID : {{ $employee->id }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">{{ $employee->poste }}</td>
+                                <td class="whitespace-nowrap px-6 py-4">
+                                    <span class="rounded-full border border-slate-300 px-2.5 py-0.5 text-xs text-slate-600 dark:border-slate-500 dark:text-slate-300">
+                                        {{ $employee->shift?->nom ?? 'Non affecté' }}
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap px-6 py-4">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('employees.edit', $employee->id) }}" title="Modifier" aria-label="Modifier l'employé"
+                                           class="{{ $btn }} bg-amber-400 text-slate-900 hover:bg-amber-300">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                         </a>
 
-                                        <form action="{{ route('employees.destroy', $employee->id) }}"
-                                              method="POST"
-                                              class="inline"
+                                        <form action="{{ route('employees.destroy', $employee->id) }}" method="POST"
                                               onsubmit="return confirm('Voulez-vous vraiment supprimer cet employé ?');">
                                             @csrf
                                             @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="font-medium text-red-600 hover:text-red-800">
-                                                Supprimer
+                                            <button type="submit" title="Supprimer" aria-label="Supprimer l'employé"
+                                                    class="{{ $btn }} bg-red-500 text-white hover:bg-red-400">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                                             </button>
                                         </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">
-                                        Aucun employé enregistré.
-                                        <div class="mt-3">
-                                            <a href="{{ route('employees.create') }}"
-                                               class="font-semibold text-indigo-600 hover:underline">
-                                                Ajouter votre premier employé
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                                    Aucun employé enregistré.
+                                    <div class="mt-3">
+                                        <a href="{{ route('employees.create') }}" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                                            Ajouter votre premier employé
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-
         </div>
+
     </div>
 </x-app-layout>

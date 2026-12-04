@@ -1,92 +1,149 @@
-<aside class="fixed inset-y-0 left-0 z-50 flex flex-col w-64 bg-slate-900 border-r border-slate-800 transition-transform duration-300 ease-in-out">
-    <!-- Logo / En-tête -->
-    <div class="flex items-center justify-center h-16 px-6 bg-slate-950 border-b border-slate-800">
-        <a href="{{ route('dashboard') }}" class="flex items-center space-x-3">
-            <span class="text-xl font-bold text-white tracking-wider"><span class="text-indigo-500">MENU</span></span>
+@php
+    $pendingCount = \App\Models\Absence::where('statut', 'en_attente')->count();
+    $onPending = request()->routeIs('absences.index') && request('statut') === 'en_attente';
+
+    $navInitials = collect(explode(' ', trim(Auth::user()->name)))
+        ->filter()
+        ->map(fn ($mot) => mb_substr($mot, 0, 1))
+        ->take(2)
+        ->implode('');
+
+    // Icônes (style Lucide, contenu interne du <svg>)
+    $groups = [
+        '' => [
+            [
+                'label' => 'Tableau de bord',
+                'href' => route('dashboard'),
+                'active' => request()->routeIs('dashboard'),
+                'icon' => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+            ],
+            [
+                'label' => 'Absences',
+                'href' => route('absences.index'),
+                'active' => request()->routeIs('absences.*') && ! $onPending,
+                'icon' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+            ],
+            [
+                'label' => 'Demandes à valider',
+                'href' => route('absences.index', ['statut' => 'en_attente']),
+                'active' => $onPending,
+                'badge' => $pendingCount,
+                'icon' => '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+            ],
+        ],
+        'Équipe et temps' => [
+            [
+                'label' => 'Employés',
+                'href' => route('employees.index'),
+                'active' => request()->routeIs('employees.*'),
+                'icon' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            ],
+            [
+                'label' => 'Shifts & horaires',
+                'href' => route('shifts.index'),
+                'active' => request()->routeIs('shifts.*'),
+                'icon' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            ],
+            [
+                'label' => 'Pointage',
+                'href' => route('attendances.index'),
+                'active' => request()->routeIs('attendances.index'),
+                'icon' => '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+            ],
+            [
+                'label' => 'Historique',
+                'href' => route('attendances.historique'),
+                'active' => request()->routeIs('attendances.historique'),
+                'icon' => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+            ],
+        ],
+        'Compte' => [
+            [
+                'label' => 'Profil',
+                'href' => route('profile.edit'),
+                'active' => request()->routeIs('profile.*'),
+                'icon' => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+            ],
+        ],
+    ];
+@endphp
+
+<aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+       class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-950 lg:translate-x-0">
+
+    {{-- Carte logo --}}
+    <div class="mx-3 mt-4 flex items-center gap-3 rounded-xl bg-slate-100 p-3 dark:bg-slate-900">
+        <a href="{{ route('dashboard') }}" class="flex min-w-0 flex-1 items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-white">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+            </span>
+            <span class="min-w-0">
+                <span class="block truncate text-[15px] font-bold leading-tight text-slate-900 dark:text-white">Gestion d'Absence</span>
+                <span class="block text-xs text-slate-500 dark:text-slate-400">Dashboard RH</span>
+            </span>
         </a>
+
+        <button type="button" @click="sidebarOpen = false"
+                class="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
+                aria-label="Fermer le menu">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
     </div>
 
-    <!-- Navigation -->
-    <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-        <!-- Tableau de bord -->
-        <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-            Tableau de bord
-        </a>
+    {{-- Liens --}}
+    <nav class="flex-1 space-y-4 overflow-y-auto px-3 py-5">
+        @foreach ($groups as $title => $items)
+            @if (! $loop->first)
+                <div class="border-t border-slate-200 dark:border-slate-800"></div>
+            @endif
 
-        <!-- Employés -->
-        <a href="{{ route('employees.index') }}" class="flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('employees.*') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                Employés
-            </div>
-        </a>
+            <div>
+                @if ($title !== '')
+                    <p class="mb-2 px-3 text-xs font-semibold text-slate-400 dark:text-slate-500">{{ $title }}</p>
+                @endif
 
-        <!-- Absences -->
-        <a href="{{ route('absences.index') }}" class="flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('absences.*') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                Absences
-            </div>
-        </a>
+                <ul class="space-y-0.5">
+                    @foreach ($items as $item)
+                        <li>
+                            <a href="{{ $item['href'] }}"
+                               @if ($item['active']) aria-current="page" @endif
+                               class="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ $item['active'] ? 'bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
+                                <svg class="h-5 w-5 shrink-0 {{ $item['active'] ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300' }}"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $item['icon'] !!}</svg>
 
-        <!-- Shifts & Horaires -->
-        <a href="{{ route('shifts.index') }}" class="flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('shifts.*') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                Shifts & Horaires
-            </div>
-        </a>
+                                <span class="flex-1 truncate">{{ $item['label'] }}</span>
 
-        <!-- Pointage (Attendances) -->
-        <a href="{{ route('attendances.index') }}" class="flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('attendances.index') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                Attendances
+                                @if (($item['badge'] ?? 0) > 0)
+                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">{{ $item['badge'] }}</span>
+                                @endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
-        </a>
-
-        <!-- Historique des pointages -->
-        <a href="{{ route('attendances.historique') }}" class="flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('attendances.historique') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                Historique
-            </div>
-        </a>
+        @endforeach
     </nav>
 
-    <!-- Zone utilisateur, Profil et Déconnexion en bas -->
-    <div class="p-4 bg-slate-950 border-t border-slate-800 space-y-2">
-        <!-- Informations de l'administrateur connecté -->
-        <div class="px-2 py-1">
-            <p class="text-xs font-semibold text-slate-200 truncate">{{ Auth::user()->name }}</p>
-            <p class="text-xs text-slate-500 truncate">{{ Auth::user()->email }}</p>
-        </div>
+    {{-- Bascule de thème --}}
+    <div class="px-3">
+        <button type="button" @click="toggleTheme()"
+                class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white">
+            <svg class="hidden h-5 w-5 shrink-0 text-slate-500 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="block h-5 w-5 shrink-0 text-slate-400 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span class="hidden dark:inline">Passer en mode clair</span>
+            <span class="dark:hidden">Passer en mode sombre</span>
+        </button>
+    </div>
 
-        <!-- Boutons d'action côte à côte (Profil & Déconnexion) -->
-        <div class="flex items-center space-x-2 pt-2 border-t border-slate-800/60">
-            <!-- Bouton Modifier le profil -->
-            <a href="{{ route('profile.edit') }}" 
-               title="Modifier mon profil"
-               class="flex-1 inline-flex items-center justify-center px-3 py-2 text-xs font-medium text-slate-300 bg-slate-900 hover:bg-slate-800 rounded-lg border border-slate-800 transition-colors">
-                <svg class="w-4 h-4 mr-1.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                </svg>
-                Profil
-            </a>
-
-            <!-- Bouton Déconnexion -->
-            <form method="POST" action="{{ route('logout') }}" class="flex-1">
-                @csrf
-                <button type="submit" 
-                        title="Se déconnecter"
-                        class="w-full inline-flex items-center justify-center px-3 py-2 text-xs font-medium text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                    </svg>
-                    Quitter
-                </button>
-            </form>
+    {{-- Carte utilisateur --}}
+    <div class="m-3 flex items-center gap-3 rounded-xl bg-slate-100 p-3 dark:bg-slate-900">
+        <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-xs font-semibold text-white">
+            {{ mb_strtoupper($navInitials) }}
+            <span class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-slate-100 bg-emerald-500 dark:border-slate-900"></span>
+        </span>
+        <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ Auth::user()->name }}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">En ligne</p>
         </div>
     </div>
 </aside>

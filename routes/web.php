@@ -26,6 +26,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('employees', EmployeeController::class);
     Route::resource('shifts', ShiftController::class)->except(['show']);
     Route::resource('absences', AbsenceController::class)->except(['show']);
+    Route::patch('/absences/{absence}/approve', [AbsenceController::class, 'approve'])->name('absences.approve');
+    Route::patch('/absences/{absence}/reject', [AbsenceController::class, 'reject'])->name('absences.reject');
 
     // Pointage quotidien (Attendances)
     Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');

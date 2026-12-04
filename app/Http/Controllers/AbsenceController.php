@@ -8,13 +8,19 @@ use Illuminate\Http\Request;
 
 class AbsenceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $absences = Absence::with('employee.shift')
+            ->when($request->filled('statut'), fn ($query) => $query->where('statut', $request->statut))
             ->orderByDesc('id')
             ->get();
 
-        return view('absences.index', compact('absences'));
+        // Nombre de demandes par statut (onglets de filtre)
+        $counts = Absence::selectRaw('statut, COUNT(*) as total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut');
+
+        return view('absences.index', compact('absences', 'counts'));
     }
 
     public function create()
@@ -60,6 +66,8 @@ class AbsenceController extends Controller
             'date_fin' => 'required|date|after_or_equal:date_debut',
             'motif' => 'required|string|max:255',
             'description' => 'nullable|string',
+            // Le formulaire d'édition envoie déjà ce champ : il doit être enregistré
+            'statut' => 'sometimes|in:en_attente,approuve,refuse',
         ]);
 
         $absence->update($validated);
@@ -75,5 +83,19 @@ class AbsenceController extends Controller
 
         return redirect()->route('absences.index')
             ->with('success', 'Absence supprimée avec succès.');
+    }
+
+    public function approve(Absence $absence)
+    {
+        $absence->update(['statut' => 'approuve']);
+
+        return back()->with('success', 'Demande approuvée.');
+    }
+
+    public function reject(Absence $absence)
+    {
+        $absence->update(['statut' => 'refuse']);
+
+        return back()->with('success', 'Demande refusée.');
     }
 }

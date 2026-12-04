@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-black dark:text-black leading-tight">
+        <h2 class="font-semibold text-xl text-black dark:text-white leading-tight">
             {{ __('Pointage des Présences') }}
         </h2>
     </x-slot>
@@ -26,7 +26,7 @@
         @endif
 
         <!-- Filtre par Date Moderne -->
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-800/60 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/50">
             <form action="{{ route('attendances.index') }}" method="GET" class="flex flex-col sm:flex-row items-end gap-4">
                 <div class="w-full sm:w-auto flex-1">
                     <label for="date" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
@@ -52,7 +52,7 @@
             @csrf
             <input type="hidden" name="date" value="{{ $date }}">
 
-            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm overflow-hidden border border-slate-100 dark:border-slate-800">
+            <div class="bg-white dark:bg-slate-800/60 rounded-3xl shadow-sm overflow-hidden border border-slate-100 dark:border-slate-700/50">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                         <thead class="bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -63,7 +63,7 @@
                                 <th class="px-6 py-4">Statut</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
                             @forelse ($employees as $employee)
                                 <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                                     <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">

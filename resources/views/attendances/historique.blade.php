@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-black dark:text-black leading-tight">
+        <h2 class="font-semibold text-xl text-black dark:text-white leading-tight">
             {{ __('Historique des pointages') }}
         </h2>
     </x-slot>
@@ -23,7 +23,7 @@
         </div>
 
         <!-- Filtres par date et statut (Design Moderne) -->
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-800/60 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/50">
             <form action="{{ route('attendances.historique') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <div>
                     <label for="date" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Date</label>
@@ -54,7 +54,7 @@
         <!-- Résumé en 3 Cartes Statistiques -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <!-- Total -->
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div class="bg-white dark:bg-slate-800/60 p-6 rounded-3xl border border-slate-100 dark:border-slate-700/50 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total pointages</p>
                     <p class="text-2xl font-bold text-slate-900 dark:text-white mt-1">{{ $attendances->count() }}</p>
@@ -65,7 +65,7 @@
             </div>
 
             <!-- Présents -->
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div class="bg-white dark:bg-slate-800/60 p-6 rounded-3xl border border-slate-100 dark:border-slate-700/50 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Présents</p>
                     <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ $attendances->where('statut', 'present')->count() }}</p>
@@ -76,7 +76,7 @@
             </div>
 
             <!-- Absents -->
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div class="bg-white dark:bg-slate-800/60 p-6 rounded-3xl border border-slate-100 dark:border-slate-700/50 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Absents</p>
                     <p class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ $attendances->where('statut', 'absent')->count() }}</p>
@@ -88,7 +88,7 @@
         </div>
 
         <!-- Tableau des Résultats (Design Moderne) -->
-        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm overflow-hidden border border-slate-100 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-800/60 rounded-3xl shadow-sm overflow-hidden border border-slate-100 dark:border-slate-700/50">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                     <thead class="bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -101,7 +101,7 @@
                             <th class="px-6 py-4">Statut</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
                         @forelse ($attendances as $attendance)
                             <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                                 <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">

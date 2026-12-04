@@ -18,7 +18,7 @@
                    autofocus 
                    autocomplete="username"
                    placeholder="nom@exemple.com"
-                   class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all shadow-sm" />
+                   class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:placeholder-slate-500 transition-all shadow-sm" />
             <x-input-error :messages="$errors->get('email')" class="mt-2 text-xs text-rose-500 font-medium" />
         </div>
 
@@ -33,7 +33,7 @@
                    required 
                    autocomplete="current-password"
                    placeholder="••••••••"
-                   class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all shadow-sm" />
+                   class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:placeholder-slate-500 transition-all shadow-sm" />
             <x-input-error :messages="$errors->get('password')" class="mt-2 text-xs text-rose-500 font-medium" />
         </div>
 
@@ -43,12 +43,12 @@
                 <input id="remember_me" 
                        type="checkbox" 
                        name="remember" 
-                       class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-colors cursor-pointer">
-                <span class="ms-2 text-xs font-medium text-slate-600">Se souvenir de moi</span>
+                       class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 focus:ring-indigo-500 transition-colors cursor-pointer">
+                <span class="ms-2 text-xs font-medium text-slate-600 dark:text-slate-400">Se souvenir de moi</span>
             </label>
 
             @if (Route::has('password.request'))
-                <a class="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition-colors" 
+                <a class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
                    href="{{ route('password.request') }}">
                     Mot de passe oublié ?
                 </a>
@@ -64,9 +64,9 @@
         </div>
 
         @if (Route::has('register'))
-            <p class="text-center text-xs text-slate-500 pt-2">
+            <p class="text-center text-xs text-slate-500 dark:text-slate-400 pt-2">
                 Vous n'avez pas encore de compte ? 
-                <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                <a href="{{ route('register') }}" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
                     S'inscrire
                 </a>
             </p>
