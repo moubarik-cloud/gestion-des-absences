@@ -100,6 +100,20 @@
                                 @endforeach
                             </select>
                         </div>
+
+                        <!-- Compte utilisateur lié -->
+                        <div class="md:col-span-2">
+                            <label for="user_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Compte utilisateur lié (facultatif)</label>
+                            <select id="user_id" name="user_id"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
+                                <option value="">Aucun compte lié</option>
+                                @foreach ($users as $user)
+                                    <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>
+                                        {{ $user->name }} — {{ $user->email }} ({{ $user->roleLabel() }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Boutons d'action -->

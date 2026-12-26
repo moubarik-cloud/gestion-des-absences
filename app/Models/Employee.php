@@ -19,7 +19,13 @@ class Employee extends Model
         'email',
         'date_embauche',
         'shift_id',
+        'user_id',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
    
     public function shift(): BelongsTo

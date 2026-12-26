@@ -65,7 +65,12 @@
                                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-400 text-xs font-bold text-slate-900">{{ $initiales }}</span>
                                         <div class="min-w-0">
                                             <p class="truncate font-semibold text-slate-900 dark:text-white">{{ $employee->prenom }} {{ $employee->nom }}</p>
-                                            <p class="text-xs text-slate-500 dark:text-slate-400">ID : {{ $employee->id }}</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                                ID : {{ $employee->id }}
+                                                @if ($employee->user)
+                                                    · <span class="text-indigo-600 dark:text-indigo-400">{{ $employee->user->email }}</span> ({{ $employee->user->roleLabel() }})
+                                                @endif
+                                            </p>
                                         </div>
                                     </div>
                                 </td>

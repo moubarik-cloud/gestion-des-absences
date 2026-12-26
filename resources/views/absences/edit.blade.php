@@ -31,19 +31,21 @@
                 @csrf
                 @method('PUT')
 
-                <!-- Sélection de l'employé -->
-                <div>
-                    <label for="employee_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Employé</label>
-                    <select id="employee_id" name="employee_id" required
-                            class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
-                        @foreach ($employees as $employee)
-                            <option value="{{ $employee->id }}" 
-                                {{ old('employee_id', $absence->employee_id) == $employee->id ? 'selected' : '' }}>
-                                {{ $employee->nom }} {{ $employee->prenom }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                @if ($canManage)
+                    <!-- Sélection de l'employé -->
+                    <div>
+                        <label for="employee_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Employé</label>
+                        <select id="employee_id" name="employee_id" required
+                                class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->id }}"
+                                    {{ old('employee_id', $absence->employee_id) == $employee->id ? 'selected' : '' }}>
+                                    {{ $employee->nom }} {{ $employee->prenom }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
 
                 <!-- Dates Début & Fin sur 2 colonnes -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -77,23 +79,25 @@
                               class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">{{ old('description', $absence->description) }}</textarea>
                 </div>
 
-                <!-- Statut -->
-                <div>
-                    <label for="statut" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Statut</label>
-                    <select id="statut" name="statut" required
-                            class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
-                        @foreach ([
-                            'en_attente' => 'En attente',
-                            'approuve' => 'Approuvée',
-                            'refuse' => 'Refusée'
-                        ] as $value => $label)
-                            <option value="{{ $value }}"
-                                {{ old('statut', $absence->statut) == $value ? 'selected' : '' }}>
-                                {{ $label }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                @if ($canManage)
+                    <!-- Statut -->
+                    <div>
+                        <label for="statut" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Statut</label>
+                        <select id="statut" name="statut" required
+                                class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                            @foreach ([
+                                'en_attente' => 'En attente',
+                                'approuve' => 'Approuvée',
+                                'refuse' => 'Refusée'
+                            ] as $value => $label)
+                                <option value="{{ $value }}"
+                                    {{ old('statut', $absence->statut) == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
 
                 <!-- Boutons d'action -->
                 <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-100 dark:border-slate-700/50">

@@ -93,6 +93,7 @@
                     <x-slot name="content">
                         <div class="border-b border-slate-100 px-4 py-2 dark:border-slate-700">
                             <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ Auth::user()->email }}</p>
+                            <p class="mt-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">{{ Auth::user()->roleLabel() }}</p>
                         </div>
 
                         <x-dropdown-link :href="route('profile.edit')">Mon profil</x-dropdown-link>
@@ -121,6 +122,22 @@
                             <span class="text-sm font-medium">{{ session('success') }}</span>
                         </div>
                         <button type="button" @click="show = false" class="rounded-md p-1 text-emerald-500 transition-colors hover:text-emerald-700 dark:hover:text-emerald-200" aria-label="Fermer">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+                @endif
+
+                {{-- Alerte d'erreur --}}
+                @if (session('error'))
+                    <div x-data="{ show: true }" x-show="show" x-transition
+                         class="mb-6 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-sm dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                            </span>
+                            <span class="text-sm font-medium">{{ session('error') }}</span>
+                        </div>
+                        <button type="button" @click="show = false" class="rounded-md p-1 text-rose-500 transition-colors hover:text-rose-700 dark:hover:text-rose-200" aria-label="Fermer">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                         </button>
                     </div>

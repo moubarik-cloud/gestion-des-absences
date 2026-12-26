@@ -18,8 +18,14 @@
     <div class="mx-auto max-w-7xl" x-data="{ q: '' }">
 
         <x-page-header
-            :title="request('statut') === 'en_attente' ? 'Demandes à valider' : 'Gestion des absences'"
-            :current="request('statut') === 'en_attente' ? 'Demandes à valider' : 'Absences'" />
+            :title="request('statut') === 'en_attente' ? 'Demandes à valider' : ($canManage ? 'Gestion des absences' : 'Mes absences')"
+            :current="request('statut') === 'en_attente' ? 'Demandes à valider' : ($canManage ? 'Absences' : 'Mes absences')" />
+
+        @if (! $canManage && ! $linkedEmployee)
+            <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+                Votre compte n'est pas encore lié à un profil employé. Contactez un administrateur pour soumettre et suivre vos demandes d'absence.
+            </div>
+        @endif
 
         {{-- Recherche et filtres --}}
         <div class="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/50 dark:bg-slate-800/60 md:flex-row md:items-center">
@@ -127,7 +133,7 @@
                                 {{-- Actions rapides --}}
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        @if ($libelle === 'En attente')
+                                        @if ($canManage && $libelle === 'En attente')
                                             <form action="{{ route('absences.approve', $absence->id) }}" method="POST">
                                                 @csrf
                                                 @method('PATCH')
@@ -147,20 +153,24 @@
                                             </form>
                                         @endif
 
-                                        <a href="{{ route('absences.edit', $absence->id) }}" title="Modifier" aria-label="Modifier l'absence"
-                                           class="{{ $btn }} bg-amber-400 text-slate-900 hover:bg-amber-300">
-                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                                        </a>
+                                        @if ($canManage || $libelle === 'En attente')
+                                            <a href="{{ route('absences.edit', $absence->id) }}" title="Modifier" aria-label="Modifier l'absence"
+                                               class="{{ $btn }} bg-amber-400 text-slate-900 hover:bg-amber-300">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                                            </a>
 
-                                        <form action="{{ route('absences.destroy', $absence->id) }}" method="POST"
-                                              onsubmit="return confirm('Supprimer cette absence ?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" title="Supprimer" aria-label="Supprimer l'absence"
-                                                    class="{{ $btn }} bg-red-500 text-white hover:bg-red-400">
-                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-                                            </button>
-                                        </form>
+                                            <form action="{{ route('absences.destroy', $absence->id) }}" method="POST"
+                                                  onsubmit="return confirm('Supprimer cette absence ?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" title="Supprimer" aria-label="Supprimer l'absence"
+                                                        class="{{ $btn }} bg-red-500 text-white hover:bg-red-400">
+                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-400 dark:text-slate-500">Traitée</span>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

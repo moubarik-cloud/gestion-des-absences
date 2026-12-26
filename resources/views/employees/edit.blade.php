@@ -70,9 +70,23 @@
                     <select id="shift_id" name="shift_id"
                             class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
                         <option value="">Aucun shift</option>
-                        @foreach (\App\Models\Shift::all() as $shift)
+                        @foreach ($shifts as $shift)
                             <option value="{{ $shift->id }}" {{ old('shift_id', $employee->shift_id) == $shift->id ? 'selected' : '' }}>
                                 {{ $shift->nom }} ({{ $shift->heure_debut }} - {{ $shift->heure_fin }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Compte utilisateur lié -->
+                <div>
+                    <label for="user_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Compte utilisateur lié (facultatif)</label>
+                    <select id="user_id" name="user_id"
+                            class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                        <option value="">Aucun compte lié</option>
+                        @foreach ($users as $user)
+                            <option value="{{ $user->id }}" @selected(old('user_id', $employee->user_id) == $user->id)>
+                                {{ $user->name }} — {{ $user->email }} ({{ $user->roleLabel() }})
                             </option>
                         @endforeach
                     </select>

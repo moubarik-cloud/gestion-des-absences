@@ -2,15 +2,67 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Absence;
+use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\Shift;
-use App\Models\Attendance;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
         $date = now()->toDateString();
+        $periodDays = 30;
+        $periodStart = now()->subDays($periodDays - 1)->toDateString();
+
+        // Tableau de bord personnel pour les employés
+        if ($user->isEmployee()) {
+            $linkedEmployee = $user->employee?->load('shift');
+
+            if ($linkedEmployee) {
+                $absenceCounts = Absence::where('employee_id', $linkedEmployee->id)
+                    ->selectRaw('statut, COUNT(*) as total')
+                    ->groupBy('statut')
+                    ->pluck('total', 'statut');
+
+                $recentAbsences = Absence::where('employee_id', $linkedEmployee->id)
+                    ->orderByDesc('id')
+                    ->limit(5)
+                    ->get();
+
+                $periodPresent = Attendance::where('employee_id', $linkedEmployee->id)
+                    ->whereBetween('date', [$periodStart, $date])
+                    ->where('statut', 'present')
+                    ->count();
+
+                $periodAbsent = Attendance::where('employee_id', $linkedEmployee->id)
+                    ->whereBetween('date', [$periodStart, $date])
+                    ->where('statut', 'absent')
+                    ->count();
+            } else {
+                $absenceCounts = collect();
+                $recentAbsences = collect();
+                $periodPresent = 0;
+                $periodAbsent = 0;
+            }
+
+            $periodTotal = $periodPresent + $periodAbsent;
+            $periodPresenceRate = $periodTotal > 0 ? round(($periodPresent / $periodTotal) * 100, 1) : 0;
+
+            return view('dashboard-employee', compact(
+                'date',
+                'linkedEmployee',
+                'absenceCounts',
+                'recentAbsences',
+                'periodDays',
+                'periodPresent',
+                'periodAbsent',
+                'periodTotal',
+                'periodPresenceRate'
+            ));
+        }
 
         $totalEmployees = Employee::count();
         $totalShifts = Shift::count();
@@ -32,10 +84,6 @@ class DashboardController extends Controller
         $absencePercentage = $totalPointages > 0
             ? round(($absent / $totalPointages) * 100, 1)
             : 0;
-
-        // Dernier mois = les 30 derniers jours (aujourd'hui inclus), calculés sur le pointage
-        $periodDays = 30;
-        $periodStart = now()->subDays($periodDays - 1)->toDateString();
 
         $periodPresent = Attendance::whereBetween('date', [$periodStart, $date])
             ->where('statut', 'present')

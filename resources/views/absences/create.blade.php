@@ -25,7 +25,12 @@
             </div>
         @endif
 
-        @if ($employees->isEmpty())
+        @if (! $canManage && ! $linkedEmployee)
+            <div class="p-6 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-3xl text-amber-800 dark:text-amber-300 shadow-sm">
+                <p class="text-sm font-semibold">Profil employé non lié</p>
+                <p class="text-sm mt-1">Votre compte n'est pas encore associé à une fiche employé. Contactez un administrateur avant de pouvoir soumettre une demande d'absence.</p>
+            </div>
+        @elseif ($employees->isEmpty())
             <div class="p-6 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-3xl text-amber-800 dark:text-amber-300 shadow-sm flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <svg class="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,19 +48,28 @@
                 <form action="{{ route('absences.store') }}" method="POST" class="space-y-6">
                     @csrf
 
-                    <!-- Sélection de l'employé -->
-                    <div>
-                        <label for="employee_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Employé</label>
-                        <select id="employee_id" name="employee_id" required
-                                class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
-                            <option value="">Choisir un employé</option>
-                            @foreach ($employees as $employee)
-                                <option value="{{ $employee->id }}" {{ old('employee_id') == $employee->id ? 'selected' : '' }}>
-                                    {{ $employee->prenom }} {{ $employee->nom }} ({{ $employee->matricule }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    @if ($canManage)
+                        <!-- Sélection de l'employé -->
+                        <div>
+                            <label for="employee_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Employé</label>
+                            <select id="employee_id" name="employee_id" required
+                                    class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                                <option value="">Choisir un employé</option>
+                                @foreach ($employees as $employee)
+                                    <option value="{{ $employee->id }}" {{ old('employee_id') == $employee->id ? 'selected' : '' }}>
+                                        {{ $employee->prenom }} {{ $employee->nom }} ({{ $employee->matricule }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @else
+                        <div>
+                            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Employé</span>
+                            <div class="w-full bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-slate-700 dark:text-slate-300 text-sm font-medium">
+                                {{ $linkedEmployee->prenom }} {{ $linkedEmployee->nom }} ({{ $linkedEmployee->matricule }})
+                            </div>
+                        </div>
+                    @endif
 
                     <!-- Dates Début & Fin sur 2 colonnes -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

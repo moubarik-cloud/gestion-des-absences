@@ -1,37 +1,48 @@
 @php
-    $pendingCount = \App\Models\Absence::where('statut', 'en_attente')->count();
+    $currentUser = Auth::user();
+    $canManage = $currentUser->hasRole(\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_MANAGER);
+    $isAdmin = $currentUser->isAdmin();
+
+    $pendingCount = $canManage
+        ? \App\Models\Absence::where('statut', 'en_attente')->count()
+        : 0;
     $onPending = request()->routeIs('absences.index') && request('statut') === 'en_attente';
 
-    $navInitials = collect(explode(' ', trim(Auth::user()->name)))
+    $navInitials = collect(explode(' ', trim($currentUser->name)))
         ->filter()
         ->map(fn ($mot) => mb_substr($mot, 0, 1))
         ->take(2)
         ->implode('');
 
-    // Icônes (style Lucide, contenu interne du <svg>)
-    $groups = [
-        '' => [
-            [
-                'label' => 'Tableau de bord',
-                'href' => route('dashboard'),
-                'active' => request()->routeIs('dashboard'),
-                'icon' => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
-            ],
-            [
-                'label' => 'Absences',
-                'href' => route('absences.index'),
-                'active' => request()->routeIs('absences.*') && ! $onPending,
-                'icon' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-            ],
-            [
-                'label' => 'Demandes à valider',
-                'href' => route('absences.index', ['statut' => 'en_attente']),
-                'active' => $onPending,
-                'badge' => $pendingCount,
-                'icon' => '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-            ],
+    $mainItems = [
+        [
+            'label' => 'Tableau de bord',
+            'href' => route('dashboard'),
+            'active' => request()->routeIs('dashboard'),
+            'icon' => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
         ],
-        'Équipe et temps' => [
+        [
+            'label' => $canManage ? 'Absences' : 'Mes absences',
+            'href' => route('absences.index'),
+            'active' => request()->routeIs('absences.*') && ! $onPending,
+            'icon' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+        ],
+    ];
+
+    if ($canManage) {
+        $mainItems[] = [
+            'label' => 'Demandes à valider',
+            'href' => route('absences.index', ['statut' => 'en_attente']),
+            'active' => $onPending,
+            'badge' => $pendingCount,
+            'icon' => '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+        ];
+    }
+
+    $groups = ['' => $mainItems];
+
+    if ($canManage) {
+        $groups['Équipe et temps'] = [
             [
                 'label' => 'Employés',
                 'href' => route('employees.index'),
@@ -56,16 +67,28 @@
                 'active' => request()->routeIs('attendances.historique'),
                 'icon' => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
             ],
-        ],
-        'Compte' => [
-            [
-                'label' => 'Profil',
-                'href' => route('profile.edit'),
-                'active' => request()->routeIs('profile.*'),
-                'icon' => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-            ],
-        ],
+        ];
+    }
+
+    $accountItems = [];
+
+    if ($isAdmin) {
+        $accountItems[] = [
+            'label' => 'Utilisateurs',
+            'href' => route('users.index'),
+            'active' => request()->routeIs('users.*'),
+            'icon' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+        ];
+    }
+
+    $accountItems[] = [
+        'label' => 'Profil',
+        'href' => route('profile.edit'),
+        'active' => request()->routeIs('profile.*'),
+        'icon' => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     ];
+
+    $groups['Compte'] = $accountItems;
 @endphp
 
 <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
@@ -142,8 +165,8 @@
             <span class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-slate-100 bg-emerald-500 dark:border-slate-900"></span>
         </span>
         <div class="min-w-0">
-            <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ Auth::user()->name }}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">En ligne</p>
+            <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $currentUser->name }}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">{{ $currentUser->roleLabel() }}</p>
         </div>
     </div>
 </aside>
