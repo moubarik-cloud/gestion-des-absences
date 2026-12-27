@@ -20,7 +20,12 @@
                 <p class="mt-1 text-sm">Votre compte utilisateur n'est pas encore associé à une fiche employé. Veuillez contacter un administrateur pour activer le suivi de vos absences et présences.</p>
             </div>
         @else
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                <div class="rounded-2xl bg-emerald-400 p-5 shadow-sm">
+                    <p class="text-sm font-medium text-slate-900/70">Solde congés ({{ now()->year }})</p>
+                    <p class="mt-1 text-3xl font-extrabold text-slate-900">{{ $remainingLeaveDays }} j</p>
+                    <p class="mt-2 text-xs font-semibold text-slate-900/80">{{ $usedLeaveDays }} utilisé(s) / {{ $linkedEmployee->solde_conges_annuel }} j</p>
+                </div>
                 <div class="rounded-2xl bg-amber-400 p-5 shadow-sm">
                     <p class="text-sm font-medium text-slate-900/70">En attente</p>
                     <p class="mt-1 text-3xl font-extrabold text-slate-900">{{ $absenceCounts['en_attente'] ?? 0 }}</p>

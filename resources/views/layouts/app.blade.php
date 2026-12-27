@@ -64,6 +64,48 @@
                     {{ $header ?? "Gestion d'Absence" }}
                 </div>
 
+                {{-- Notifications --}}
+                @php
+                    $unreadNotifications = Auth::user()->unreadNotifications()->limit(5)->get();
+                    $unreadCount = Auth::user()->unreadNotifications()->count();
+                @endphp
+                <div class="relative" x-data="{ open: false }">
+                    <button type="button" @click="open = !open"
+                            class="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                            aria-label="Notifications">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        @if ($unreadCount > 0)
+                            <span class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
+                        @endif
+                    </button>
+
+                    <div x-show="open" x-cloak @click.outside="open = false"
+                         class="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">Notifications</p>
+                            @if ($unreadCount > 0)
+                                <form action="{{ route('notifications.readAll') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Tout lire</button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="max-h-80 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                            @forelse ($unreadNotifications as $notif)
+                                <form action="{{ route('notifications.read', $notif->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="block w-full px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
+                                        <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ $notif->data['title'] ?? 'Notification' }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $notif->data['message'] ?? '' }}</p>
+                                    </button>
+                                </form>
+                            @empty
+                                <p class="px-4 py-6 text-center text-xs text-slate-400">Aucune nouvelle notification.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
                 {{-- Bascule thème clair / sombre --}}
                 <button type="button" @click="toggleTheme()"
                         class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"

@@ -17,9 +17,8 @@ class DashboardController extends Controller
         $periodDays = 30;
         $periodStart = now()->subDays($periodDays - 1)->toDateString();
 
-        // Tableau de bord personnel pour les employés
         if ($user->isEmployee()) {
-            $linkedEmployee = $user->employee?->load('shift');
+            $linkedEmployee = $user->employee?->load(['shift', 'department']);
 
             if ($linkedEmployee) {
                 $absenceCounts = Absence::where('employee_id', $linkedEmployee->id)
@@ -27,25 +26,29 @@ class DashboardController extends Controller
                     ->groupBy('statut')
                     ->pluck('total', 'statut');
 
-                $recentAbsences = Absence::where('employee_id', $linkedEmployee->id)
+                $recentAbsences = Absence::with('absenceType')
+                    ->where('employee_id', $linkedEmployee->id)
                     ->orderByDesc('id')
                     ->limit(5)
                     ->get();
 
-                $periodPresent = Attendance::where('employee_id', $linkedEmployee->id)
+                $periodCounts = Attendance::where('employee_id', $linkedEmployee->id)
                     ->whereBetween('date', [$periodStart, $date])
-                    ->where('statut', 'present')
-                    ->count();
+                    ->selectRaw('statut, COUNT(*) as total')
+                    ->groupBy('statut')
+                    ->pluck('total', 'statut');
 
-                $periodAbsent = Attendance::where('employee_id', $linkedEmployee->id)
-                    ->whereBetween('date', [$periodStart, $date])
-                    ->where('statut', 'absent')
-                    ->count();
+                $periodPresent = (int) ($periodCounts['present'] ?? 0) + (int) ($periodCounts['retard'] ?? 0);
+                $periodAbsent = (int) ($periodCounts['absent'] ?? 0) + (int) ($periodCounts['en_conge'] ?? 0);
+                $usedLeaveDays = $linkedEmployee->usedLeaveDays();
+                $remainingLeaveDays = $linkedEmployee->remainingLeaveDays();
             } else {
                 $absenceCounts = collect();
                 $recentAbsences = collect();
                 $periodPresent = 0;
                 $periodAbsent = 0;
+                $usedLeaveDays = 0;
+                $remainingLeaveDays = 0;
             }
 
             $periodTotal = $periodPresent + $periodAbsent;
@@ -60,39 +63,42 @@ class DashboardController extends Controller
                 'periodPresent',
                 'periodAbsent',
                 'periodTotal',
-                'periodPresenceRate'
+                'periodPresenceRate',
+                'usedLeaveDays',
+                'remainingLeaveDays'
             ));
         }
 
         $totalEmployees = Employee::count();
         $totalShifts = Shift::count();
 
-        $present = Attendance::where('date', $date)
-            ->where('statut', 'present')
-            ->count();
+        $todayCounts = Attendance::where('date', $date)
+            ->selectRaw('statut, COUNT(*) as total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut');
 
-        $absent = Attendance::where('date', $date)
-            ->where('statut', 'absent')
-            ->count();
+        $present = (int) ($todayCounts['present'] ?? 0);
+        $retard = (int) ($todayCounts['retard'] ?? 0);
+        $absent = (int) ($todayCounts['absent'] ?? 0);
+        $enConge = (int) ($todayCounts['en_conge'] ?? 0);
 
-        $totalPointages = $present + $absent;
+        $totalPointages = $present + $retard + $absent + $enConge;
 
         $presencePercentage = $totalPointages > 0
-            ? round(($present / $totalPointages) * 100, 1)
+            ? round((($present + $retard) / $totalPointages) * 100, 1)
             : 0;
 
         $absencePercentage = $totalPointages > 0
-            ? round(($absent / $totalPointages) * 100, 1)
+            ? round((($absent + $enConge) / $totalPointages) * 100, 1)
             : 0;
 
-        $periodPresent = Attendance::whereBetween('date', [$periodStart, $date])
-            ->where('statut', 'present')
-            ->count();
+        $periodCounts = Attendance::whereBetween('date', [$periodStart, $date])
+            ->selectRaw('statut, COUNT(*) as total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut');
 
-        $periodAbsent = Attendance::whereBetween('date', [$periodStart, $date])
-            ->where('statut', 'absent')
-            ->count();
-
+        $periodPresent = (int) ($periodCounts['present'] ?? 0) + (int) ($periodCounts['retard'] ?? 0);
+        $periodAbsent = (int) ($periodCounts['absent'] ?? 0) + (int) ($periodCounts['en_conge'] ?? 0);
         $periodTotal = $periodPresent + $periodAbsent;
 
         $periodPresenceRate = $periodTotal > 0
@@ -103,21 +109,21 @@ class DashboardController extends Controller
             ? round(100 - $periodPresenceRate, 1)
             : 0;
 
-        // Présences et absences par groupe (= poste de l'employé : IT, Informatique, RH...) sur la même période
+        // Regroupement par Département (repli sur le poste si aucun département n'est assigné)
         $employeeStats = Employee::query()
+            ->leftJoin('departments', 'departments.id', '=', 'employees.department_id')
             ->leftJoin('attendances', function ($join) use ($periodStart, $date) {
                 $join->on('attendances.employee_id', '=', 'employees.id')
                     ->whereBetween('attendances.date', [$periodStart, $date]);
             })
-            ->groupBy('employees.id', 'employees.poste')
-            ->selectRaw("employees.poste, SUM(CASE WHEN attendances.statut = 'present' THEN 1 ELSE 0 END) as presents, SUM(CASE WHEN attendances.statut = 'absent' THEN 1 ELSE 0 END) as absents")
+            ->groupBy('employees.id', 'employees.poste', 'departments.nom')
+            ->selectRaw("COALESCE(departments.nom, employees.poste) as groupe_label, SUM(CASE WHEN attendances.statut IN ('present', 'retard') THEN 1 ELSE 0 END) as presents, SUM(CASE WHEN attendances.statut IN ('absent', 'en_conge') THEN 1 ELSE 0 END) as absents")
             ->get();
 
-        // Regroupement insensible à la casse et aux espaces ("IT", "it " et "It" forment un seul groupe)
         $groupStats = $employeeStats
-            ->groupBy(fn ($row) => mb_strtolower(trim($row->poste)) ?: 'non défini')
+            ->groupBy(fn ($row) => mb_strtolower(trim((string) $row->groupe_label)) ?: 'non défini')
             ->map(fn ($rows) => [
-                'label' => trim($rows->first()->poste) ?: 'Non défini',
+                'label' => trim((string) $rows->first()->groupe_label) ?: 'Non défini',
                 'presents' => (int) $rows->sum('presents'),
                 'absents' => (int) $rows->sum('absents'),
                 'employes' => $rows->count(),
@@ -125,7 +131,6 @@ class DashboardController extends Controller
             ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
 
-        // Échelle de l'axe vertical : multiple de 4, avec une marge pour afficher les valeurs au-dessus des barres
         $groupMax = max(1, (int) $groupStats->max(fn ($groupe) => max($groupe['presents'], $groupe['absents'])));
         $groupAxisMax = max(4, (int) (ceil($groupMax / 0.9 / 4) * 4));
 
@@ -134,7 +139,9 @@ class DashboardController extends Controller
             'totalEmployees',
             'totalShifts',
             'present',
+            'retard',
             'absent',
+            'enConge',
             'presencePercentage',
             'absencePercentage',
             'periodDays',

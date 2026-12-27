@@ -27,6 +27,12 @@
             'active' => request()->routeIs('absences.*') && ! $onPending,
             'icon' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
         ],
+        [
+            'label' => 'Calendrier',
+            'href' => route('calendar.index'),
+            'active' => request()->routeIs('calendar.*'),
+            'icon' => '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>',
+        ],
     ];
 
     if ($canManage) {
@@ -78,6 +84,18 @@
             'href' => route('users.index'),
             'active' => request()->routeIs('users.*'),
             'icon' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+        ];
+        $accountItems[] = [
+            'label' => 'Départements',
+            'href' => route('departments.index'),
+            'active' => request()->routeIs('departments.*'),
+            'icon' => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>',
+        ];
+        $accountItems[] = [
+            'label' => 'Types d\'absence',
+            'href' => route('absence-types.index'),
+            'active' => request()->routeIs('absence-types.*'),
+            'icon' => '<path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.42 0l8.58-8.58a1 1 0 0 0 0-1.42Z"/><path d="M7 7h.01"/>',
         ];
     }
 

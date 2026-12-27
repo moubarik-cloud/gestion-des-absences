@@ -45,9 +45,13 @@
                 <div class="flex items-center justify-between gap-3 rounded-2xl bg-teal-400 p-5 shadow-sm">
                     <div>
                         <p class="text-sm font-medium text-slate-900/70">Présents aujourd'hui</p>
-                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">{{ $present }}</p>
+                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">{{ $present + $retard }}</p>
                         <p class="mt-2 text-xs font-semibold text-slate-900/80">
-                            {{ $present + $absent > 0 ? $presencePercentage . ' % de taux de présence' : 'Aucun pointage aujourd\'hui' }}
+                            @if ($present + $retard + $absent + $enConge > 0)
+                                {{ $presencePercentage }} % · dont {{ $retard }} retard(s)
+                            @else
+                                Aucun pointage aujourd'hui
+                            @endif
                         </p>
                     </div>
                     <svg class="h-10 w-10 shrink-0 text-slate-900/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
@@ -57,9 +61,13 @@
                 <div class="flex items-center justify-between gap-3 rounded-2xl bg-fuchsia-500 p-5 shadow-sm">
                     <div>
                         <p class="text-sm font-medium text-slate-900/70">Absents aujourd'hui</p>
-                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">{{ $absent }}</p>
+                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">{{ $absent + $enConge }}</p>
                         <p class="mt-2 text-xs font-semibold text-slate-900/80">
-                            {{ $present + $absent > 0 ? $absencePercentage . ' % de taux d\'absence' : 'Aucun pointage aujourd\'hui' }}
+                            @if ($present + $retard + $absent + $enConge > 0)
+                                {{ $absencePercentage }} % · dont {{ $enConge }} en congé
+                            @else
+                                Aucun pointage aujourd'hui
+                            @endif
                         </p>
                     </div>
                     <svg class="h-10 w-10 shrink-0 text-slate-900/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></svg>
@@ -128,7 +136,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h3 class="text-base font-bold text-slate-900 dark:text-white">Présences et absences par groupe</h3>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Pointages des {{ $periodDays }} derniers jours, groupés par poste</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Pointages des {{ $periodDays }} derniers jours, groupés par département</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
                             <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-teal-400"></span>Présents</span>
